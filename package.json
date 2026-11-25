@@ -5,7 +5,6 @@
   "description": "Moodle Telegram Bot",
   "main": "index.js",
   "scripts": {
-    "postinstall": "prisma generate",
     "start": "node index.js",
     "dev": "nodemon src/index.js",
     "db:push": "npx prisma db push",
