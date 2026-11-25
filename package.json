@@ -3,9 +3,10 @@
   "name": "uspubot",
   "version": "1.0.0",
   "description": "Moodle Telegram Bot",
-  "main": "src/index.js",
+  "main": "index.js",
   "scripts": {
-    "start": "npx prisma db push && node src/index.js",
+    "postinstall": "prisma generate",
+    "start": "node index.js",
     "dev": "nodemon src/index.js",
     "db:push": "npx prisma db push",
     "db:studio": "npx prisma studio"

@@ -12,5 +12,6 @@ COPY prisma ./prisma
 RUN npm ci && npx prisma generate
 
 COPY src ./src
+COPY index.js ./index.js
 
-CMD ["sh", "-c", "npx prisma db push && node src/index.js"]
+CMD ["node", "index.js"]
