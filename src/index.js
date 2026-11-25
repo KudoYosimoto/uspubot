@@ -1,3 +1,5 @@
+require("./prisma-prepare");
+
 console.log("Запуск приложения...");
 
 const bot = require("./bot/bot");
