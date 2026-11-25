@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STUDENT
+}
+
+enum AccountStatus {
+  ACTIVE
+  ERROR
+  DISCONNECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  telegramId BigInt  @unique
+  username  String?
+  firstName String?
+  role      UserRole @default(STUDENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  moodleAccounts MoodleAccount[]
+  notifications  Notification[]
+}
+
+model MoodleAccount {
+  id             String        @id @default(cuid())
+  userId         String
+  moodleUserId   Int
+  moodleUsername String?
+  encryptedToken String
+  tokenIv        String
+  tokenTag       String
+  status         AccountStatus @default(ACTIVE)
+  lastSyncAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses     Course[]
+  changeLogs  ChangeLog[]
+
+  @@unique([userId, moodleUserId])
+}
+
+model Course {
+  id             String   @id @default(cuid())
+  moodleAccountId String
+  moodleCourseId Int
+  name           String
+  visible        Boolean  @default(true)
+  lastSyncAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  moodleAccount MoodleAccount @relation(fields: [moodleAccountId], references: [id], onDelete: Cascade)
+  assignments  Assignment[]
+
+  @@unique([moodleAccountId, moodleCourseId])
+}
+
+
+model Assignment {
+  id                 String   @id @default(cuid())
+  courseId           String
+  moodleAssignmentId Int
+  moodleCmid         Int?
+  name               String
+  description        String?  @db.Text
+
+  openAt             DateTime?
+  dueAt              DateTime?
+  cutoffAt            DateTime?
+
+  hasSubmissions      Boolean  @default(true)
+  isActive            Boolean  @default(true)
+
+  // Прикреплённые преподавателем файлы
+  introAttachments    Json?
+
+  // Для определения изменений задания
+  lastContentHash     String?
+
+  lastSyncAt          DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  course              Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submission          Submission?
+
+  @@unique([courseId, moodleAssignmentId])
+}
+
+model Submission {
+  id                  String   @id @default(cuid())
+  assignmentId        String   @unique
+
+  moodleSubmissionId  Int?
+  attemptNumber       Int?
+  status              String?
+  gradingStatus       String?
+
+  submittedAt         DateTime?
+  gradedAt            DateTime?
+  grade               Decimal? @db.Decimal(10, 2)
+  feedback            String?  @db.Text
+
+  graded              Boolean  @default(false)
+  canSubmit           Boolean?
+
+  // Файлы, отправленные студентом
+  submissionFiles     Json?
+
+  // Файлы и вложения обратной связи преподавателя
+  feedbackFiles       Json?
+
+  lastSyncAt          DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  assignment          Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+}
+
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  eventKey  String
+  message   String   @db.Text
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventKey])
+}
+
+model ChangeLog {
+  id             String   @id @default(cuid())
+  moodleAccountId String
+  entityType     String
+  entityId       String
+  eventType      String
+  oldData        Json?
+  newData        Json?
+  createdAt      DateTime @default(now())
+
+  moodleAccount MoodleAccount @relation(fields: [moodleAccountId], references: [id], onDelete: Cascade)
+
+  @@index([moodleAccountId, createdAt])
+}

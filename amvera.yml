@@ -1,0 +1,11 @@
+meta:
+  environment: node
+  toolchain:
+    name: npm
+    version: "20"
+
+build:
+  additionalCommands: npx prisma generate
+
+run:
+  command: npx prisma db push && node src/index.js

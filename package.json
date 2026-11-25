@@ -1,0 +1,27 @@
+
+{
+  "name": "uspubot",
+  "version": "1.0.0",
+  "description": "Moodle Telegram Bot",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "npx prisma db push && node src/index.js",
+    "dev": "nodemon src/index.js",
+    "db:push": "npx prisma db push",
+    "db:studio": "npx prisma studio"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "axios": "^1.21.1",
+    "dotenv": "^18.0.10",
+    "grammy": "^1.46.0",
+    "prisma": "^6.19.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
